@@ -69,7 +69,7 @@ if (viewer.showModal) {
 }
 
 // Trigger once on entry. The content stays visible if scripting is unavailable.
-function revealProjects() {
+function revealSections() {
   const observer = new IntersectionObserver(entries => {
     const entering = entries.filter(entry => entry.isIntersecting).map(entry => entry.target);
     if (!entering.length) return;
@@ -80,7 +80,7 @@ function revealProjects() {
       clearProps: 'opacity,transform'
     });
   });
-  projects.forEach(project => observer.observe(project));
+  document.querySelectorAll('.project, .skill-card').forEach(item => observer.observe(item));
 }
 
 function pointerEffects() {
@@ -99,6 +99,13 @@ function pointerEffects() {
     button.addEventListener('pointerleave', reset, options);
     button.addEventListener('blur', reset, options);
   }
+  for (const card of document.querySelectorAll('.skill-card')) {
+    card.addEventListener('pointermove', event => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--x', (event.clientX - rect.left) + 'px');
+      card.style.setProperty('--y', (event.clientY - rect.top) + 'px');
+    }, options);
+  }
   for (const project of projects) {
     const image = project.querySelector('svg');
     // Amplify the waveform, bank through the gates, or follow the bend.
@@ -113,6 +120,6 @@ function pointerEffects() {
 }
 
 if (window.gsap) {
-  revealProjects();
+  revealSections();
   gsap.matchMedia().add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', pointerEffects);
 }

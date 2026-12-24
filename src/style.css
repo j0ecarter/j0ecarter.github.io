@@ -259,6 +259,112 @@ html:has(dialog[open]) { overflow: hidden; }
 .next-project:focus-visible { outline-color: var(--ink); }
 .next-project:hover { background: var(--accent); color: #121310; }
 
+/* Tech stack */
+#skills { padding-bottom: clamp(3.5rem, 7vw, 8rem); scroll-margin-top: 3rem; }
+.skills-heading, .skills-heading p:not([hidden]), .skill-actions, .skill-detail h3 {
+  display: flex;
+  align-items: center;
+}
+.skills-heading { justify-content: space-between; gap: 1rem; margin-bottom: clamp(1.75rem, 3.6vw, 3rem); }
+.skills-heading p { gap: .65rem; color: var(--muted); letter-spacing: -.02em; }
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 2rem);
+}
+.skill-card {
+  --inset: clamp(1.4rem, 2.5vw, 2.75rem);
+  --edge: color-mix(in srgb, var(--accent) 65%, #39520c);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.7rem;
+  padding: var(--inset);
+  min-height: calc(10.75rem + 2 * var(--inset));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 3%, var(--paper));
+  transition: border-color .3s, background-color .3s;
+}
+.skill-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(18rem circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--accent) 17%, transparent), transparent);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.skill-card:focus-within { border-color: var(--edge); }
+.skill-card h3 { font-size: clamp(1.35rem, 1.94vw, 2rem); letter-spacing: -.035em; }
+.skill-card > h3 { grid-area: 1 / 1; }
+.skill-list { grid-area: 2 / 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.5rem, 1.1vw, 1.2rem); }
+.skill-list button {
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  border-radius: 12px;
+  gap: .85rem;
+  align-content: center;
+  min-height: clamp(6rem, 8vw, 8.25rem);
+  font: 500 clamp(.8rem, 1.1vw, 1.05rem)/1.16 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -.025em;
+  transition: color .22s, background .22s, border-color .22s, transform .25s;
+}
+.skill-list button:disabled { cursor: default; opacity: 1; }
+.skill-list img { opacity: .74; transition: opacity .25s; }
+[data-theme="dark"] .skill-card img { filter: invert(1); }
+.skill-list button:enabled:is(:hover, :focus-visible) {
+  background: var(--accent);
+  border-color: var(--edge);
+  color: #121310;
+  outline-color: var(--ink);
+}
+.skill-list button:enabled:is(:hover, :focus-visible) img { opacity: 1; filter: none; }
+@media (hover: hover) and (pointer: fine) {
+  .skill-card:hover { border-color: var(--edge); }
+  .skill-card:hover::before { opacity: 1; }
+  .skill-list button:enabled:hover { transform: translateY(-4px); }
+  .skill-list button:enabled:active { transform: scale(.97); }
+}
+/* Keep both layers in the same grid so the overview still sets the card size. */
+.skill-card:has(.skill-detail) {
+  background-color: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  border-color: var(--edge);
+}
+.skill-card:has(.skill-detail) > :is(h3, .skill-list) { visibility: hidden; }
+.skill-detail { grid-area: 1 / 1 / -1 / -1; display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; }
+.skill-detail h3 { gap: .85rem; padding-right: 2.75rem; }
+.skill-detail p { margin-top: .7rem; max-width: 54ch; line-height: 1.35; letter-spacing: -.015em; font-size: clamp(1rem, 1.25vw, 1.25rem); }
+.skill-back {
+  position: absolute;
+  top: calc(var(--inset) - 5px);
+  right: var(--inset);
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid var(--line);
+  font-size: 1.55rem;
+}
+.skill-back:hover { border-color: currentColor; }
+.skill-actions { justify-content: space-between; gap: 1rem; font-size: clamp(.92rem, 1.12vw, 1.12rem); }
+.skill-actions a { font-weight: 500; letter-spacing: -.025em; padding-block: .65rem; }
+.skill-actions a:hover { text-decoration: underline; text-underline-offset: .23em; }
+.skill-actions button {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  white-space: nowrap;
+  font: inherit;
+  background: var(--ink);
+  color: var(--paper);
+  padding: .8rem 1rem;
+  border-radius: 2rem;
+  outline-color: var(--ink);
+}
+.skill-actions button:hover { background: var(--accent); color: #121310; }
+
 #about { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; padding-top: 1rem; }
 #about p { font-size: clamp(1.45rem, 2.45vw, 2.7rem); letter-spacing: -.035em; line-height: 1.22; }
 footer { border-top: 1px solid var(--line); padding-bottom: 2rem; }
@@ -266,8 +372,19 @@ footer > a { display: inline-block; margin: 1.3rem 2rem 0 0; font-size: 1.25rem;
 .credit { margin-top: 5rem; justify-content: space-between; }
 .credit small { font-size: inherit; }
 
+@media (min-width: 761px) and (max-width: 900px) {
+  .skill-list { gap: .4rem; }
+  .skill-list button { font-size: .75rem; }
+}
+
 @media (max-width: 760px) {
   .location { display: none; }
+  .skills-heading { flex-direction: column; align-items: flex-start; gap: .8rem; }
+  .skills-heading p { font-size: .95rem; }
+  .skill-grid { grid-template-columns: 1fr; }
+  .skill-card { --inset: 1.25rem; gap: 1.4rem; }
+  .skill-list button { font-size: .85rem; }
+  .skill-actions { gap: .5rem; }
   .curtain path { stroke-width: 3; }
   .intro { display: grid; grid-template-columns: auto 1fr; gap: 1.4rem .9rem; }
   .intro p { text-wrap: balance; }
@@ -285,10 +402,22 @@ footer > a { display: inline-block; margin: 1.3rem 2rem 0 0; font-size: 1.25rem;
 @media (max-width: 480px) {
   .logo { width: 2.5rem; }
   .entering .curtain { gap: 9rem; }
-  nav { font-size: .9rem; gap: 3.3vw; }
+  nav { font-size: clamp(.8rem, 3.55vw, .95rem); gap: 2.8vw; }
+  .skill-card { --inset: 1rem; gap: 1.7rem; }
+  .skill-list { gap: .35rem; padding-bottom: .5rem; }
+  .skill-list button { font-size: clamp(.7rem, 3vw, .8rem); min-height: 5.6rem; gap: .6rem; border-radius: 9px; }
+  .skill-list img { width: 28px; height: 28px; }
   .intro p { font-size: 1.08rem; }
   .star { width: 2.15rem; }
   .hero-visual { border-radius: 8px; }
+}
+
+@media (max-width: 360px) {
+  nav { gap: 2.1vw; }
+  .logo { width: 2rem; }
+  #theme-toggle { width: 2.25rem; height: 2.25rem; }
+  .skill-list { grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .skill-list button { font-size: .85rem; }
 }
 
 @media (max-height: 600px) {
@@ -300,5 +429,5 @@ footer > a { display: inline-block; margin: 1.3rem 2rem 0 0; font-size: 1.25rem;
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
   *, *::before { transition: none !important; animation: none !important; }
-  .star:hover, .cta:hover .icon, .open-project span, .next-project span, .out span { transform: none !important; }
+  .skill-list button:enabled:is(:hover, :active), .star:hover, .cta:hover .icon, .open-project span, .next-project span, .out span { transform: none !important; }
 }

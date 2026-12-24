@@ -134,3 +134,59 @@ new IntersectionObserver(([entry]) => {
 }).observe(signal);
 draw();
 syncMotion();
+
+// Each card swaps its tools for one example without leaving the page.
+const skillTemplate = document.querySelector('#skill-detail');
+for (const [index, card] of document.querySelectorAll('.skill-card').entries()) {
+  const tools = [...card.querySelectorAll('.skill-list button')];
+  const detail = skillTemplate.content.firstElementChild.cloneNode(true);
+  const back = detail.querySelector('.skill-back');
+  const source = detail.querySelector('a');
+  const example = detail.querySelector('[aria-live]');
+  example.id = 'tool-example-' + index;
+  back.setAttribute('aria-describedby', example.id);
+  let current;
+
+  function showTool(tool) {
+    current = tool;
+    const project = document.getElementById(tool.dataset.project);
+    const name = tool.textContent.trim();
+    const title = project?.querySelector('h3').textContent ?? 'This portfolio';
+    detail.querySelector('img').src = tool.querySelector('img').src;
+    detail.querySelector('h3 span').textContent = name;
+    detail.querySelector('p').textContent = tool.dataset.example;
+    source.href = project ? project.querySelector('.out').href : 'https://github.com/j0ecarter/j0ecarter.github.io';
+    const label = project?.id === 'emg' ? 'EMG classifier' : title;
+    source.querySelector('span').textContent = label;
+    source.setAttribute('aria-label', label + ' on GitHub');
+
+    if (!detail.isConnected) {
+      card.append(detail);
+      back.focus({ preventScroll: true });
+    }
+    if (!reducedMotion.matches) {
+      example.animate(
+        [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 240, easing: 'ease-out' }
+      );
+    }
+  }
+
+  function closeDetail() {
+    detail.remove();
+    current.focus({ preventScroll: true });
+  }
+
+  for (const tool of tools) {
+    tool.disabled = false;
+    tool.addEventListener('click', () => showTool(tool));
+  }
+  back.addEventListener('click', closeDetail);
+  detail.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeDetail();
+  });
+  detail.querySelector('.skill-actions button').addEventListener('click', () => {
+    showTool(tools[(tools.indexOf(current) + 1) % tools.length]);
+  });
+}
+document.querySelector('.skills-heading p').hidden = false;
