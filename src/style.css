@@ -12,6 +12,7 @@
   background: var(--paper);
   color: var(--ink);
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 :root[data-theme="dark"] {
@@ -28,6 +29,7 @@
 body { max-width: 1840px; margin: auto; padding-inline: var(--gutter); }
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; text-decoration: none; }
+button[hidden] { display: none; }
 button {
   display: grid;
   place-items: center;
@@ -51,21 +53,41 @@ button {
 #clock { font-variant-numeric: tabular-nums; color: var(--muted); }
 nav { margin-left: auto; gap: clamp(1rem, 3vw, 3.5rem); font-weight: 500; letter-spacing: -.025em; }
 nav a, footer a { padding-block: .65rem; }
-nav a:hover, footer a:hover, .project:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
+nav a, footer a, .project-source {
+  background: linear-gradient(currentColor, currentColor) right calc(100% - .4em) / 0 1px no-repeat;
+  transition: background-size .32s ease;
+}
+:is(nav a, footer a, .project-source):is(:hover, :focus-visible) {
+  background-position-x: left;
+  background-size: 100% 1px;
+}
 #theme-toggle { width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); }
 #theme-toggle .icon { width: 1.5rem; height: 1.5rem; transition: transform .35s; }
 #theme-toggle[aria-pressed="true"] .icon { transform: rotate(180deg); }
 #theme-toggle:hover { border-color: currentColor; }
 
-/* Homepage entrance */
-.entering { --sweep: 720ms cubic-bezier(.76, 0, .24, 1); }
-.entering::before {
-  content: "";
+/* Draw the first frame even while GSAP is downloading. */
+.curtain { display: none; }
+.entering .curtain {
   position: fixed;
   inset: 0;
   z-index: 100;
   background: #121310;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13rem;
 }
+.curtain svg { width: min(17vw, 13rem); color: var(--accent); }
+.curtain svg:first-child { rotate: 180deg; }
+.curtain path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  animation: trace .52s .08s ease-out backwards;
+}
+@keyframes trace { from { stroke-dashoffset: 1; } }
 .entering .logo {
   position: relative;
   z-index: 101;
@@ -73,32 +95,9 @@ nav a:hover, footer a:hover, .project:hover h3 { text-decoration: underline; tex
   transform: var(--logo-start);
   pointer-events: none;
 }
-.entering .logo svg {
-  animation: logo-reveal 450ms cubic-bezier(.22, 1, .36, 1) both;
-}
-@keyframes logo-reveal {
-  from { clip-path: inset(100% 0 0); transform: translateY(20%); }
-  to { clip-path: inset(0); transform: translateY(0); }
-}
-.entering.revealing::before {
-  transform: translateY(-100%);
-  transition: transform var(--sweep);
-}
-.entering.revealing .logo {
-  transform: none;
-  color: var(--ink);
-  transition: transform var(--sweep), color 180ms ease 480ms;
-}
-/* Keep the SVG's pointer coordinates stable while the ribbon unfolds. */
-.revealing #signal path {
-  transform-origin: center;
-  transform-box: view-box;
-  animation: signal-expand 620ms cubic-bezier(.65, 0, .2, 1) 300ms backwards;
-}
-@keyframes signal-expand {
-  from { transform: scaleY(.015); }
-  to { transform: scaleY(1); }
-}
+.entering .logo path { animation: initial-rise .4s cubic-bezier(.2,.8,.2,1) backwards; }
+.entering .logo path + path { animation-delay: .075s; }
+@keyframes initial-rise { from { transform: translateY(105%); } }
 
 /* The artwork takes the space left over after the lettering and intro. */
 .hero {
@@ -137,8 +136,7 @@ nav a:hover, footer a:hover, .project:hover h3 { text-decoration: underline; tex
 #motion .play, #motion.paused .pause { display: none; }
 #motion.paused .play { display: block; }
 
-h1 img { display: block; width: 100%; height: auto; }
-[data-theme="dark"] h1 img { filter: invert(1); }
+h1 svg { display: block; width: 100%; overflow: hidden; }
 .intro { margin-top: clamp(1.6rem, 2.6vw, 3.3rem); gap: 1.35rem; }
 .star { width: clamp(2.6rem, 3.6vw, 4rem); flex: none; transition: transform .65s; }
 .star:hover { transform: rotate(90deg); }
@@ -165,6 +163,7 @@ h1 img { display: block; width: 100%; height: auto; }
 h2 { font-size: clamp(2.6rem, 6vw, 7rem); letter-spacing: -.055em; line-height: 1.04; }
 #projects h2 { margin-bottom: 3rem; }
 .project {
+  position: relative;
   display: grid;
   grid-template-columns: 21% 1fr auto;
   gap: 4vw;
@@ -175,7 +174,22 @@ h2 { font-size: clamp(2.6rem, 6vw, 7rem); letter-spacing: -.055em; line-height: 
 .project:last-child { border-bottom: 1px solid var(--line); }
 h3 { font-size: clamp(1.6rem, 3.1vw, 3.75rem); line-height: 1.05; letter-spacing: -.04em; }
 .project p { max-width: 52ch; line-height: 1.5; margin-top: .7rem; font-size: clamp(1rem, 1.25vw, 1.3rem); color: var(--muted); }
-.out { gap: .75rem; }
+.open-project, .next-project, .close-project {
+  display: flex;
+  justify-content: center;
+  gap: .6rem;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  border-radius: 0;
+}
+.open-project { margin-top: .65rem; padding: .5rem 0; }
+.open-project::after { content: ""; position: absolute; inset: 0; }
+.open-project span, .next-project span, .out span { transition: transform .32s; }
+.open-project:is(:hover, :focus-visible) span,
+.next-project:is(:hover, :focus-visible) span { transform: translateX(.3rem); }
+.out { position: relative; gap: .75rem; padding-block: .55rem; }
+.out:is(:hover, :focus-visible) span { transform: translate(.16rem,-.16rem); }
 .out span { font-size: 1.9rem; }
 .preview { aspect-ratio: 1.8; border-radius: 6px; overflow: hidden; }
 .preview svg {
@@ -184,9 +198,7 @@ h3 { font-size: clamp(1.6rem, 3.1vw, 3.75rem); line-height: 1.05; letter-spacing
   display: block;
   fill: none;
   stroke: currentColor;
-  transition: transform .45s;
 }
-.project:is(:hover,:focus-visible) svg { transform: scale(1.1); }
 .emg {
   background-color: #141710;
   background-image: linear-gradient(#ffffff14 1px, transparent 1px), linear-gradient(90deg, #ffffff14 1px, transparent 1px);
@@ -197,6 +209,56 @@ h3 { font-size: clamp(1.6rem, 3.1vw, 3.75rem); line-height: 1.05; letter-spacing
 .flight { color: #d4cdfd; background: #4535d6; stroke-width: 7; }
 .flight svg { rotate: -19deg; overflow: visible; }
 .road { color: #171610; background: #fc7349; stroke-width: 10; }
+/* Project viewer */
+html:has(dialog[open]) { overflow: hidden; }
+#project-view {
+  color: var(--ink);
+  background: var(--paper);
+  width: min(39rem, calc(100% - 2rem));
+  max-height: 92dvh;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0 clamp(1rem, 4vw, 2rem);
+  overscroll-behavior: contain;
+}
+#project-view[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#project-view::backdrop { background: rgb(9 11 7 / 66%); }
+.project-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-block: 1.15rem;
+}
+.project-index { color: var(--muted); font-variant-numeric: tabular-nums; }
+.close-project {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.close-project:hover { border-color: currentColor; }
+/* Stack the panels so the controls stay put for different lengths of text. */
+.project-stack { display: grid; overflow: hidden auto; overscroll-behavior: contain; }
+.project-body { grid-area: 1 / 1; min-width: 0; }
+.project-body[aria-hidden="true"] { visibility: hidden; }
+.project-body .preview { aspect-ratio: 3; border-radius: 10px; }
+.project-body h2 { margin: 1.45rem 0 .8rem; font-size: clamp(2rem, 5vw, 3rem); }
+.project-body p { color: var(--muted); line-height: 1.55; font-size: 1.05rem; }
+.project-bar:last-child { border-top: 1px solid var(--line); margin-top: 1.5rem; }
+.project-source { padding-block: .75rem; }
+.next-project {
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 2rem;
+  padding: .85rem 1.1rem;
+}
+.next-project:focus-visible { outline-color: var(--ink); }
+.next-project:hover { background: var(--accent); color: #121310; }
+
 #about { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; padding-top: 1rem; }
 #about p { font-size: clamp(1.45rem, 2.45vw, 2.7rem); letter-spacing: -.035em; line-height: 1.22; }
 footer { border-top: 1px solid var(--line); padding-bottom: 2rem; }
@@ -206,6 +268,7 @@ footer > a { display: inline-block; margin: 1.3rem 2rem 0 0; font-size: 1.25rem;
 
 @media (max-width: 760px) {
   .location { display: none; }
+  .curtain path { stroke-width: 3; }
   .intro { display: grid; grid-template-columns: auto 1fr; gap: 1.4rem .9rem; }
   .intro p { text-wrap: balance; }
   .intro br { display: none; }
@@ -215,19 +278,27 @@ footer > a { display: inline-block; margin: 1.3rem 2rem 0 0; font-size: 1.25rem;
   #about { grid-template-columns: 1fr; }
   .project { grid-template-columns: 1fr auto; gap: 1.3rem; }
   .preview { grid-column: 1 / -1; aspect-ratio: 2.8; }
-  .out { font-size: 0; gap: 0; align-self: start; }
+  .out { font-size: 0; gap: 0; align-self: start; justify-content: center; min-width: 44px; }
   #projects h2 { margin-bottom: 1.75rem; }
 }
 
 @media (max-width: 480px) {
   .logo { width: 2.5rem; }
+  .entering .curtain { gap: 9rem; }
   nav { font-size: .9rem; gap: 3.3vw; }
   .intro p { font-size: 1.08rem; }
   .star { width: 2.15rem; }
   .hero-visual { border-radius: 8px; }
 }
 
+@media (max-height: 600px) {
+  .project-bar { padding-block: .55rem; }
+  .project-bar:last-child { margin-top: .5rem; }
+  .project-body .preview { max-height: 25dvh; width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
-  *, *::before { transition: none !important; }
+  *, *::before { transition: none !important; animation: none !important; }
+  .star:hover, .cta:hover .icon, .open-project span, .next-project span, .out span { transform: none !important; }
 }
