@@ -301,8 +301,15 @@ html:has(dialog[open]) { overflow: hidden; }
 .skill-card:focus-within { border-color: var(--edge); }
 .skill-card h3 { font-size: clamp(1.35rem, 1.94vw, 2rem); letter-spacing: -.035em; }
 .skill-card > h3 { grid-area: 1 / 1; }
-.skill-list { grid-area: 2 / 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.5rem, 1.1vw, 1.2rem); }
+.skill-list {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  gap: clamp(.5rem, 1.1vw, 1.2rem);
+}
 .skill-list button {
+  padding-inline: .3rem;
   background: var(--paper);
   border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
   border-radius: 12px;
@@ -350,7 +357,9 @@ html:has(dialog[open]) { overflow: hidden; }
 .skill-back:hover { border-color: currentColor; }
 .skill-actions { justify-content: space-between; gap: 1rem; font-size: clamp(.92rem, 1.12vw, 1.12rem); }
 .skill-actions a { font-weight: 500; letter-spacing: -.025em; padding-block: .65rem; }
-.skill-actions a:hover { text-decoration: underline; text-underline-offset: .23em; }
+.skill-actions a:not([href]) { color: var(--muted); font-weight: 400; }
+.skill-actions a[href]::after { content: " ↗"; }
+.skill-actions a[href]:hover { text-decoration: underline; text-underline-offset: .23em; }
 .skill-actions button {
   display: flex;
   align-items: center;
@@ -416,8 +425,9 @@ footer > a { display: inline-block; margin: 1.3rem 2rem 0 0; font-size: 1.25rem;
   nav { gap: 2.1vw; }
   .logo { width: 2rem; }
   #theme-toggle { width: 2.25rem; height: 2.25rem; }
-  .skill-list { grid-template-columns: 1fr 1fr; gap: .6rem; }
-  .skill-list button { font-size: .85rem; }
+  .skill-list { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; }
+  .skill-list button { grid-column: span 3; font-size: .85rem; }
+  .skill-list:has(:nth-child(5)) button:nth-child(-n+3) { grid-column: span 2; }
 }
 
 @media (max-height: 600px) {

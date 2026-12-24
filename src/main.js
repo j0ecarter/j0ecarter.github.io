@@ -136,6 +136,14 @@ draw();
 syncMotion();
 
 // Each card swaps its tools for one example without leaving the page.
+// Examples outside Selected work can also have a public GitHub repository.
+const otherProjects = {
+  portfolio: { label: 'This portfolio', repo: 'j0ecarter.github.io' },
+  portal: { label: 'Internal staff portal' },
+  hunter: { label: 'Hunter' },
+  pybl: { label: 'Pybl Carreg', repo: 'pybl' },
+  blog: { label: 'Flask blog', repo: 'flask-blog' }
+};
 const skillTemplate = document.querySelector('#skill-detail');
 for (const [index, card] of document.querySelectorAll('.skill-card').entries()) {
   const tools = [...card.querySelectorAll('.skill-list button')];
@@ -151,14 +159,21 @@ for (const [index, card] of document.querySelectorAll('.skill-card').entries()) 
     current = tool;
     const project = document.getElementById(tool.dataset.project);
     const name = tool.textContent.trim();
-    const title = project?.querySelector('h3').textContent ?? 'This portfolio';
+    const { label, repo } = otherProjects[tool.dataset.project] ?? {
+      label: project.id === 'emg' ? 'EMG classifier' : project.querySelector('h3').textContent
+    };
+    const url = repo ? 'https://github.com/j0ecarter/' + repo : project?.querySelector('.out')?.href;
     detail.querySelector('img').src = tool.querySelector('img').src;
     detail.querySelector('h3 span').textContent = name;
     detail.querySelector('p').textContent = tool.dataset.example;
-    source.href = project ? project.querySelector('.out').href : 'https://github.com/j0ecarter/j0ecarter.github.io';
-    const label = project?.id === 'emg' ? 'EMG classifier' : title;
-    source.querySelector('span').textContent = label;
-    source.setAttribute('aria-label', label + ' on GitHub');
+    source.textContent = label;
+    if (url) {
+      source.href = url;
+      source.setAttribute('aria-label', label + ' on GitHub');
+    } else {
+      source.removeAttribute('href');
+      source.removeAttribute('aria-label');
+    }
 
     if (!detail.isConnected) {
       card.append(detail);
